@@ -37,21 +37,21 @@ def main() -> None:
     parser.add_argument(
         '--query-generator-model', 
         type=str, 
-        default='moonshotai/kimi-k2-instruct',
+        default='llama-3.3-70b-versatile',
         help='Model for query generation.'
     )
     
     parser.add_argument(
         '--query-evaluator-model', 
         type=str, 
-        default='moonshotai/kimi-k2-instruct',
+        default='llama-3.3-70b-versatile',
         help='Model for query evaluation.'
     )
     
     parser.add_argument(
         '--finalizing-model', 
         type=str, 
-        default='moonshotai/kimi-k2-instruct',
+        default='llama-3.3-70b-versatile',
         help='Model for finalizing SQL.'
     )
 

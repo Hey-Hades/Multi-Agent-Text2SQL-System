@@ -78,6 +78,8 @@ Instructions:
 SQL validator, or an LLM Evaluator for semantic evaluation.
 - You have access to the Database Schema for which the query was to be written.
 - You have access to the Final Verdict, which defines what the Final Answer should be.
+- You have access to the actual results returned by executing the SQL query.
+- If database results are available, use them to answer the user's question directly.
 
 # Data
 User's Query:
@@ -92,10 +94,12 @@ Previous Attempts:
 Database Schema:
 {db_schema}
 
+Database Results:
+{database_results}
+
 Current Date:
 {curr_date_time}
 
 Final Verdict:
 {final_verdict}
-
 """

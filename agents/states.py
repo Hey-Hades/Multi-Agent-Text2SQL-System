@@ -12,6 +12,7 @@ class FullState(TypedDict):
     relevance_evaluation: EvalEnum
     
     generated_query: Optional[str]
+    database_results: Optional[str]
     max_feedback_loops: Optional[int]
     current_loop_count: Optional[int]
     sql_validation_result: Optional[bool]

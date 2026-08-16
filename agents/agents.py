@@ -9,6 +9,7 @@ from agents.schemas import RelevanceCheckerSchema, GeneratorSchema, EvaluatorSch
 from agents.states import FullState
 
 import os
+import sqlite3
 from dotenv import load_dotenv
 from utils.sqlvalidator import SQLValidator
 
@@ -143,11 +144,35 @@ def query_evaluator(state: FullState, config: RunnableConfig) -> FullState:
     }
 
 def evaluator_router(state: FullState, config: RunnableConfig):
-    """Router to decide if query passes evaluation or needs feedback"""
     if state.get('evaluator_result') == EvalEnum.PASS:
-        return "finalize_answer"
-    else:
-        return "feedback_formatter"
+        return "sql_executor"
+    return "feedback_formatter"
+
+def sql_executor(state: FullState, config: RunnableConfig) -> FullState:
+    print('----Executor----')
+
+    generated_sql = state.get('generated_query')
+
+    try:
+        conn = sqlite3.connect("example.db")
+        cursor = conn.cursor()
+        cursor.execute(generated_sql)
+
+        columns = [description[0] for description in cursor.description]
+        rows = cursor.fetchall()
+
+        results_str = f"Columns: {', '.join(columns)}\n"
+        results_str += "\n".join(str(row) for row in rows) if rows else "No results found."
+
+        conn.close()
+
+        print(f"Execution Successful. Retrieved {len(rows)} rows.")
+
+        return {"database_results": results_str}
+
+    except Exception as e:
+        print(f"Execution Error: {e}")
+        return {"database_results": f"Execution Error: {e}"}
 
 def feedback_formatter(state: FullState, config: RunnableConfig) -> FullState:
     configurable = Configuration.from_runnable_config(config)
@@ -210,7 +235,8 @@ def finalize_answer(state: FullState, config: RunnableConfig) -> FullState:
         prev_attempts=state.get('previous_attempts', []),
         db_schema=configurable.database_schema,
         curr_date_time=get_current_date(),
-        final_verdict=final_verdict.value
+        final_verdict=final_verdict.value,
+        database_results=state.get('database_results', '')
     )
     
     output = llm.invoke(formatted_prompt)

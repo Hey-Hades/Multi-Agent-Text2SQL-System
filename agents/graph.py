@@ -6,7 +6,8 @@ from agents.agents import (relevance_checker,
                     sql_validator, 
                     query_evaluator, 
                     feedback_formatter, 
-                    finalize_answer, 
+                    finalize_answer,
+                    sql_executor, 
                     router_node, 
                     validation_router,
                     feedback_router,
@@ -19,6 +20,7 @@ graph_builder.add_node('sql_generator', sql_generator)
 graph_builder.add_node('sql_validator', sql_validator)
 graph_builder.add_node('query_evaluator', query_evaluator)
 graph_builder.add_node('feedback_formatter', feedback_formatter)
+graph_builder.add_node('sql_executor', sql_executor)
 graph_builder.add_node('finalize_answer', finalize_answer)
 
 graph_builder.add_edge(START, "relevance_checker")
@@ -47,10 +49,12 @@ graph_builder.add_conditional_edges(
     "query_evaluator",
     evaluator_router,
     [
-        "finalize_answer",
+        "sql_executor",
         "feedback_formatter"
     ]
 )
+
+graph_builder.add_edge("sql_executor", "finalize_answer")
 
 graph_builder.add_conditional_edges(
     "feedback_formatter",
