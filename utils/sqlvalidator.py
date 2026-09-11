@@ -109,21 +109,15 @@ class SQLValidator:
         return {"is_valid": True, "errors": []}
 
     def _get_table_context(self, parsed_query: exp.Expression) -> dict:
-        """Helper to create a mapping from table aliases to real table names."""
-        context = {}
-        from_clause = parsed_query.args.get('from')
-        if from_clause:
-            for table in from_clause.find_all(exp.Table):
-                table_name = table.this.name
-                alias = table.alias or table_name
-                context[alias] = table_name
+        """
+        Helper to create a mapping from table aliases to real table names.
         
-        # Get tables from JOIN clauses
-        for join in parsed_query.args.get('joins', []):
-            # The table being joined is in join.this
-            table = join.this
+        Walks the ENTIRE expression tree (including subqueries) to extract
+        all table references and their aliases.
+        """
+        context = {}
+        for table in parsed_query.find_all(exp.Table):
             table_name = table.this.name
             alias = table.alias or table_name
             context[alias] = table_name
-
         return context

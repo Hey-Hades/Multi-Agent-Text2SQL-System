@@ -154,7 +154,7 @@ def sql_executor(state: FullState, config: RunnableConfig) -> FullState:
     generated_sql = state.get('generated_query')
 
     try:
-        conn = sqlite3.connect("example.db")
+        conn = sqlite3.connect("file:example.db?mode=ro", uri=True)
         cursor = conn.cursor()
         cursor.execute(generated_sql)
 
